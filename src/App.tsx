@@ -5,6 +5,8 @@ import Lobby from "./teacher/Lobby";
 import JoinRoom from "./student/JoinRoom";
 import EnterName from "./student/EnterName";
 import StudentLobby from "./student/StudentLobby";
+import GameLoop from "./student/GameLoop";
+import StageResult from "./student/StageResult";
 import { joinRoom } from "./firebase";
 import type { RoomMeta } from "./types";
 
@@ -100,10 +102,17 @@ export default function App() {
         <StudentLobby name={room.players[playerId]?.name ?? ""} />
       )}
       {role === "student" && code && playerId && room?.meta.status === "playing" && (
-        <p>게임 시작! (Task 7에서 게임 루프로 교체)</p>
+        <GameLoop
+          code={code}
+          playerId={playerId}
+          endsAt={room.meta.endsAt}
+          me={room.players[playerId]}
+        />
       )}
-      {role === "student" && code && playerId && room?.meta.status === "ended" && (
-        <p>게임 종료 (Task 7에서 내 결과로 교체)</p>
+      {role === "student" && code && playerId &&
+        (room?.meta.status === "ended" ||
+         (room?.meta.status === "playing" && room.meta.endsAt !== null && Date.now() >= room.meta.endsAt)) && (
+        <StageResult me={room.players[playerId]} />
       )}
     </div>
   );
