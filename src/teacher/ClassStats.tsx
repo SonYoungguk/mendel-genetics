@@ -13,7 +13,7 @@ export default function ClassStats({ players }: { players: Record<string, Player
   const yellow = sum.YY + sum.Yy;
   const green = sum.yy;
   const total = yellow + green;
-  const ratio = green ? (yellow / green).toFixed(2) : "-";
+  const ratio = green ? (yellow / green).toFixed(1) : "-";
   const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
 
   const Bar = ({ label, value, color }: { label: string; value: number; color: string }) => (
