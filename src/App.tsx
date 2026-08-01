@@ -1,121 +1,70 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useState } from "react";
+import { useRoom } from "./hooks/useRoom";
 
-function App() {
-  const [count, setCount] = useState(0)
+type Role = "teacher" | "student";
+
+const LS_ROLE = "mendel.role";
+const LS_CODE = "mendel.code";
+const LS_PID = "mendel.playerId";
+
+export default function App() {
+  const [role, setRole] = useState<Role | null>(
+    () => (localStorage.getItem(LS_ROLE) as Role | null),
+  );
+  const [code, setCode] = useState<string | null>(
+    () => localStorage.getItem(LS_CODE),
+  );
+  const [playerId, setPlayerId] = useState<string | null>(
+    () => localStorage.getItem(LS_PID),
+  );
+
+  const room = useRoom(code);
+
+  function chooseRole(r: Role) {
+    localStorage.setItem(LS_ROLE, r);
+    setRole(r);
+  }
+  function reset() {
+    localStorage.removeItem(LS_ROLE);
+    localStorage.removeItem(LS_CODE);
+    localStorage.removeItem(LS_PID);
+    setRole(null); setCode(null); setPlayerId(null);
+  }
+  // 다음 태스크에서 실제 화면이 이 setter들을 호출한다.
+  function saveCode(c: string) { localStorage.setItem(LS_CODE, c); setCode(c); }
+  function savePlayerId(id: string) { localStorage.setItem(LS_PID, id); setPlayerId(id); }
+  // Task 5~9에서 하위 화면에 props로 전달되면 실제로 쓰인다. 지금은 미사용 경고 방지용.
+  void saveCode;
+  void savePlayerId;
+
+  if (!role) {
+    return (
+      <div className="screen">
+        <h1>🧬 멘델 유전 예측 게임</h1>
+        <div className="row" style={{ marginTop: 24 }}>
+          <button className="btn btn-primary" onClick={() => chooseRole("teacher")}>
+            교사 — 방 열기
+          </button>
+          <button className="btn btn-primary" onClick={() => chooseRole("student")}>
+            학생 — 참여하기
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="screen">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <strong>{role === "teacher" ? "교사" : "학생"} 모드</strong>
+        <button className="btn" onClick={reset}>처음으로</button>
+      </div>
+      <p>
+        role={role} code={code ?? "-"} playerId={playerId ?? "-"}{" "}
+        room={room ? "connected" : "waiting"}
+      </p>
+      {/* Task 5~9에서 여기에 실제 화면을 채운다.
+          saveCode / savePlayerId 를 하위 화면에 내려준다. */}
+    </div>
+  );
 }
-
-export default App
