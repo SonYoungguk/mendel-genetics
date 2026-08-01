@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { drawGenotype, phenotypeOf, payoutFor } from "./genetics";
 import type { Genotype } from "./genetics";
 
@@ -25,18 +25,39 @@ describe("drawGenotype 분포 (10만 회)", () => {
   it("표현형 노랑:초록이 3:1에 수렴한다", () => {
     const green = counts.yy;
     const yellow = counts.YY + counts.Yy;
-    expect(green / N).toBeGreaterThan(0.23);
-    expect(green / N).toBeLessThan(0.27);
-    expect(yellow / N).toBeGreaterThan(0.73);
-    expect(yellow / N).toBeLessThan(0.77);
+    expect(green / N).toBeGreaterThan(0.24);
+    expect(green / N).toBeLessThan(0.26);
+    expect(yellow / N).toBeGreaterThan(0.74);
+    expect(yellow / N).toBeLessThan(0.76);
   });
 
   it("유전자형 YY:Yy:yy가 1:2:1에 수렴한다", () => {
-    expect(counts.YY / N).toBeGreaterThan(0.22);
-    expect(counts.YY / N).toBeLessThan(0.28);
-    expect(counts.Yy / N).toBeGreaterThan(0.47);
-    expect(counts.Yy / N).toBeLessThan(0.53);
-    expect(counts.yy / N).toBeGreaterThan(0.22);
-    expect(counts.yy / N).toBeLessThan(0.28);
+    expect(counts.YY / N).toBeGreaterThan(0.24);
+    expect(counts.YY / N).toBeLessThan(0.26);
+    expect(counts.Yy / N).toBeGreaterThan(0.49);
+    expect(counts.Yy / N).toBeLessThan(0.51);
+    expect(counts.yy / N).toBeGreaterThan(0.24);
+    expect(counts.yy / N).toBeLessThan(0.26);
+  });
+});
+
+describe("drawGenotype 캐노니컬라이즈 (결정적)", () => {
+  it("두 대립유전자 추첨 결과를 Y-우선으로 캐노니컬라이즈한다", () => {
+    const cases: Array<[number, number, Genotype]> = [
+      [0.1, 0.1, "YY"],
+      [0.1, 0.9, "Yy"],
+      [0.9, 0.1, "Yy"],
+      [0.9, 0.9, "yy"],
+    ];
+
+    for (const [first, second, expected] of cases) {
+      vi.spyOn(Math, "random")
+        .mockReturnValueOnce(first)
+        .mockReturnValueOnce(second);
+
+      expect(drawGenotype()).toBe(expected);
+
+      vi.restoreAllMocks();
+    }
   });
 });
