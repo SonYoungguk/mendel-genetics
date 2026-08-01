@@ -14,6 +14,13 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+const missingEnvKeys = Object.entries(firebaseConfig)
+  .filter(([, value]) => !value)
+  .map(([key]) => key);
+if (missingEnvKeys.length > 0) {
+  throw new Error(".env의 VITE_FIREBASE_* 값이 비어 있습니다: " + missingEnvKeys.join(", "));
+}
+
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
@@ -29,10 +36,14 @@ async function serverNow(): Promise<number> {
 
 export async function createRoom(nameMode: NameMode, timeLimitSec: number): Promise<string> {
   let code = newCode();
+  let found = false;
   for (let i = 0; i < 10; i++) {
     const snap = await get(ref(db, `rooms/${code}/meta`));
-    if (!snap.exists()) break;
+    if (!snap.exists()) { found = true; break; }
     code = newCode();
+  }
+  if (!found) {
+    throw new Error("사용 가능한 방 코드를 찾지 못했습니다. 다시 시도하세요.");
   }
   const meta: RoomMeta = {
     status: "waiting", timeLimitSec, nameMode, startedAt: null, endsAt: null,
@@ -55,7 +66,7 @@ export async function joinRoom(code: string, name: string): Promise<string> {
   };
   await set(playerRef, player);
   const connRef = ref(db, `rooms/${code}/players/${playerRef.key}/connected`);
-  onDisconnect(connRef).set(false);
+  await onDisconnect(connRef).set(false);
   return playerRef.key as string;
 }
 
@@ -98,7 +109,7 @@ export function subscribeRoom(code: string, cb: (room: Room | null) => void): ()
 }
 
 export function subscribeServerOffset(cb: (offsetMs: number) => void): () => void {
-  const r = ref(db, ".info/serverTimeOffset");
-  const handler = onValue(r, (snap) => cb((snap.val() as number) || 0));
-  return () => off(r, "value", handler);
+  const offsetRef = ref(db, ".info/serverTimeOffset");
+  const handler = onValue(offsetRef, (snap) => cb((snap.val() as number) || 0));
+  return () => off(offsetRef, "value", handler);
 }
