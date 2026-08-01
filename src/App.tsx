@@ -8,6 +8,7 @@ import StudentLobby from "./student/StudentLobby";
 import GameLoop from "./student/GameLoop";
 import StageResult from "./student/StageResult";
 import { joinRoom } from "./firebase";
+import { useCountdown } from "./hooks/useCountdown";
 import type { RoomMeta } from "./types";
 
 type Role = "teacher" | "student";
@@ -29,6 +30,7 @@ export default function App() {
   const [joinMeta, setJoinMeta] = useState<RoomMeta | null>(null);
 
   const room = useRoom(code);
+  const remaining = useCountdown(room?.meta.endsAt ?? null);
 
   function chooseRole(r: Role) {
     localStorage.setItem(LS_ROLE, r);
@@ -101,7 +103,8 @@ export default function App() {
       {role === "student" && code && playerId && room?.meta.status === "waiting" && (
         <StudentLobby name={room.players[playerId]?.name ?? ""} />
       )}
-      {role === "student" && code && playerId && room?.meta.status === "playing" && (
+      {role === "student" && code && playerId && room?.meta.status === "playing" &&
+        !(room.meta.endsAt !== null && remaining <= 0) && (
         <GameLoop
           code={code}
           playerId={playerId}
@@ -111,7 +114,7 @@ export default function App() {
       )}
       {role === "student" && code && playerId &&
         (room?.meta.status === "ended" ||
-         (room?.meta.status === "playing" && room.meta.endsAt !== null && Date.now() >= room.meta.endsAt)) && (
+         (room?.meta.status === "playing" && room.meta.endsAt !== null && remaining <= 0)) && (
         <StageResult me={room.players[playerId]} />
       )}
     </div>

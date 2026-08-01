@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { drawGenotype, phenotypeOf, payoutFor } from "../genetics";
 import type { Genotype, Phenotype } from "../genetics";
 import { recordDraw } from "../firebase";
@@ -15,6 +15,11 @@ export default function GameLoop(
   const [revealed, setRevealed] = useState(false);
   const [gain, setGain] = useState<number | null>(null);
   const lockRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
 
   const timeUp = remaining <= 0;
 
@@ -27,7 +32,7 @@ export default function GameLoop(
     setRevealed(true);
     setGain(payout);
     void recordDraw(code, playerId, genotype, correct, payout);
-    setTimeout(() => {
+    timerRef.current = setTimeout(() => {
       setGenotype(drawGenotype());
       setRevealed(false);
       setGain(null);
