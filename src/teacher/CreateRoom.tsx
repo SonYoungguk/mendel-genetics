@@ -6,12 +6,17 @@ export default function CreateRoom({ onCreated }: { onCreated: (code: string) =>
   const [nameMode, setNameMode] = useState<NameMode>("number");
   const [timeLimitSec, setTimeLimitSec] = useState(90);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function create() {
     setBusy(true);
+    setError("");
     try {
       const code = await createRoom(nameMode, timeLimitSec);
       onCreated(code);
+    } catch (err) {
+      console.error(err);
+      setError("방을 만들지 못했습니다. 다시 시도해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -34,6 +39,7 @@ export default function CreateRoom({ onCreated }: { onCreated: (code: string) =>
             onClick={() => setTimeLimitSec(s)}>{s}초</button>
         ))}
       </div>
+      {error && <p style={{ color: "#f87171" }}>{error}</p>}
       <div style={{ marginTop: 20 }}>
         <button className="btn btn-primary" disabled={busy} onClick={create}>
           {busy ? "생성 중…" : "방 만들기"}
