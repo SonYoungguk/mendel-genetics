@@ -45,6 +45,7 @@ export default function App() {
     localStorage.removeItem(LS_CODE);
     localStorage.removeItem(LS_PID);
     setRole(null); setCode(null); setPlayerId(null);
+    setShowStats(false); setJoinMeta(null);
   }
   function saveCode(c: string) { localStorage.setItem(LS_CODE, c); setCode(c); }
   function savePlayerId(id: string) { localStorage.setItem(LS_PID, id); setPlayerId(id); }
@@ -85,8 +86,24 @@ export default function App() {
       {role === "teacher" && !code && (
         <CreateRoom onCreated={saveCode} />
       )}
+      {code && room === undefined && (
+        <div className="card">연결 중…</div>
+      )}
+      {code && room === null && (
+        <div className="card">
+          <p>방을 찾을 수 없어요. 코드를 확인하세요.</p>
+          <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={reset}>
+            처음으로
+          </button>
+        </div>
+      )}
       {role === "teacher" && code && room?.meta.status === "waiting" && (
-        <Lobby code={code} onStart={() => { /* status 구독으로 자동 전환 */ }} />
+        <Lobby
+          code={code}
+          players={room.players}
+          timeLimitSec={room.meta.timeLimitSec}
+          onStart={() => { /* status 구독으로 자동 전환 */ }}
+        />
       )}
       {role === "teacher" && code && room?.meta.status === "playing" && (
         <Leaderboard

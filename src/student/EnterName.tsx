@@ -36,9 +36,9 @@ export default function EnterName(
       {nameMode === "number" ? (
         <div className="row">
           <input value={group} onChange={(e) => setGroup(e.target.value.replace(/\D/g, ""))}
-            placeholder="모둠" inputMode="numeric" style={{ width: 80, fontSize: 24, padding: 6 }} />
+            placeholder="모둠" inputMode="numeric" maxLength={3} style={{ width: 80, fontSize: 24, padding: 6 }} />
           <input value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, ""))}
-            placeholder="번호" inputMode="numeric" style={{ width: 80, fontSize: 24, padding: 6 }} />
+            placeholder="번호" inputMode="numeric" maxLength={3} style={{ width: 80, fontSize: 24, padding: 6 }} />
         </div>
       ) : (
         <input value={nick} onChange={(e) => setNick(e.target.value)}

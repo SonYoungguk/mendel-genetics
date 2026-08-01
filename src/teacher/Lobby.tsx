@@ -1,19 +1,20 @@
 import { useState } from "react";
-import { useRoom } from "../hooks/useRoom";
 import { startGame } from "../firebase";
+import type { Player } from "../types";
 
-export default function Lobby({ code, onStart }: { code: string; onStart: () => void }) {
-  const room = useRoom(code);
+export default function Lobby(
+  { code, players, timeLimitSec, onStart }:
+  { code: string; players: Record<string, Player>; timeLimitSec: number; onStart: () => void },
+) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const players = room ? Object.entries(room.players) : [];
+  const list = Object.entries(players);
 
   async function begin() {
-    if (!room) return;
     setBusy(true);
     setError("");
     try {
-      await startGame(code, room.meta.timeLimitSec);
+      await startGame(code, timeLimitSec);
       onStart();
     } catch (err) {
       console.error(err);
@@ -27,12 +28,12 @@ export default function Lobby({ code, onStart }: { code: string; onStart: () => 
     <div className="card">
       <p>방 코드</p>
       <div className="big-code">{code}</div>
-      <p style={{ marginTop: 16 }}>접속 인원: <strong>{players.length}</strong>명</p>
+      <p style={{ marginTop: 16 }}>접속 인원: <strong>{list.length}</strong>명</p>
       <ul>
-        {players.map(([id, p]) => <li key={id}>{p.name}</li>)}
+        {list.map(([id, p]) => <li key={id}>{p.name}</li>)}
       </ul>
       {error && <p style={{ color: "#f87171" }}>{error}</p>}
-      <button className="btn btn-primary" disabled={busy || players.length === 0} onClick={begin}>
+      <button className="btn btn-primary" disabled={busy || list.length === 0} onClick={begin}>
         게임 시작
       </button>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useCountdown } from "../hooks/useCountdown";
 import { endGame } from "../firebase";
 import TimerBar from "./TimerBar";
@@ -9,11 +9,9 @@ export default function Leaderboard(
   { code: string; players: Record<string, Player>; endsAt: number | null; timeLimitSec: number },
 ) {
   const remaining = useCountdown(endsAt);
-  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (remaining > 0) startedRef.current = true;
-    if (startedRef.current && endsAt !== null && remaining <= 0) {
+    if (endsAt !== null && remaining <= 0) {
       void endGame(code);
     }
   }, [remaining, endsAt, code]);
