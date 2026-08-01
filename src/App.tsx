@@ -3,6 +3,8 @@ import { useRoom } from "./hooks/useRoom";
 import CreateRoom from "./teacher/CreateRoom";
 import Lobby from "./teacher/Lobby";
 import Leaderboard from "./teacher/Leaderboard";
+import Podium from "./teacher/Podium";
+import ClassStats from "./teacher/ClassStats";
 import JoinRoom from "./student/JoinRoom";
 import EnterName from "./student/EnterName";
 import StudentLobby from "./student/StudentLobby";
@@ -29,6 +31,7 @@ export default function App() {
     () => localStorage.getItem(LS_PID),
   );
   const [joinMeta, setJoinMeta] = useState<RoomMeta | null>(null);
+  const [showStats, setShowStats] = useState(false);
 
   const room = useRoom(code);
   const remaining = useCountdown(room?.meta.endsAt ?? null);
@@ -93,8 +96,11 @@ export default function App() {
           timeLimitSec={room.meta.timeLimitSec}
         />
       )}
-      {role === "teacher" && code && room?.meta.status === "ended" && (
-        <p>게임 종료 (Task 9에서 시상대로 교체)</p>
+      {role === "teacher" && code && room?.meta.status === "ended" && !showStats && (
+        <Podium players={room.players} onShowStats={() => setShowStats(true)} />
+      )}
+      {role === "teacher" && code && room?.meta.status === "ended" && showStats && (
+        <ClassStats players={room.players} />
       )}
 
       {role === "student" && !code && (
