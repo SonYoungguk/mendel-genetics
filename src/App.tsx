@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useRoom } from "./hooks/useRoom";
 import CreateRoom from "./teacher/CreateRoom";
 import Lobby from "./teacher/Lobby";
+import JoinRoom from "./student/JoinRoom";
+import EnterName from "./student/EnterName";
+import StudentLobby from "./student/StudentLobby";
+import { joinRoom } from "./firebase";
+import type { RoomMeta } from "./types";
 
 type Role = "teacher" | "student";
 
@@ -19,6 +24,7 @@ export default function App() {
   const [playerId, setPlayerId] = useState<string | null>(
     () => localStorage.getItem(LS_PID),
   );
+  const [joinMeta, setJoinMeta] = useState<RoomMeta | null>(null);
 
   const room = useRoom(code);
 
@@ -34,9 +40,16 @@ export default function App() {
   }
   function saveCode(c: string) { localStorage.setItem(LS_CODE, c); setCode(c); }
   function savePlayerId(id: string) { localStorage.setItem(LS_PID, id); setPlayerId(id); }
-  // Task 6에서 학생 화면에 props/값으로 전달되면 실제로 쓰인다. 지금은 미사용 경고 방지용.
-  void savePlayerId;
-  void playerId;
+
+  // 학생이 코드 확인에 성공하면 code 저장 + meta 기억(이름 모드 알기 위해)
+  function onFound(c: string, meta: RoomMeta) { saveCode(c); setJoinMeta(meta); }
+
+  // 이름 제출 → 방 참여 → playerId 저장
+  async function submitName(name: string) {
+    if (!code) return;
+    const id = await joinRoom(code, name);
+    savePlayerId(id);
+  }
 
   if (!role) {
     return (
@@ -74,8 +87,23 @@ export default function App() {
         <p>게임 종료 (Task 9에서 시상대로 교체)</p>
       )}
 
-      {role === "student" && (
-        <p>학생 화면 (Task 6~7에서 채움) code={code ?? "-"}</p>
+      {role === "student" && !code && (
+        <JoinRoom onFound={onFound} />
+      )}
+      {role === "student" && code && !playerId && (
+        <EnterName
+          nameMode={(joinMeta ?? room?.meta)?.nameMode ?? "number"}
+          onSubmit={submitName}
+        />
+      )}
+      {role === "student" && code && playerId && room?.meta.status === "waiting" && (
+        <StudentLobby name={room.players[playerId]?.name ?? ""} />
+      )}
+      {role === "student" && code && playerId && room?.meta.status === "playing" && (
+        <p>게임 시작! (Task 7에서 게임 루프로 교체)</p>
+      )}
+      {role === "student" && code && playerId && room?.meta.status === "ended" && (
+        <p>게임 종료 (Task 7에서 내 결과로 교체)</p>
       )}
     </div>
   );
