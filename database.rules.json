@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": true,
+        ".write": true,
+        "meta": {
+          "status": { ".validate": "newData.isString()" },
+          "timeLimitSec": { ".validate": "newData.isNumber()" }
+        },
+        "players": {
+          "$pid": {
+            "score": { ".validate": "newData.isNumber()" },
+            "name": { ".validate": "newData.isString() && newData.val().length <= 20" }
+          }
+        }
+      }
+    }
+  }
+}
