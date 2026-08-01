@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useRoom } from "./hooks/useRoom";
+import CreateRoom from "./teacher/CreateRoom";
+import Lobby from "./teacher/Lobby";
 
 type Role = "teacher" | "student";
 
@@ -30,12 +32,11 @@ export default function App() {
     localStorage.removeItem(LS_PID);
     setRole(null); setCode(null); setPlayerId(null);
   }
-  // 다음 태스크에서 실제 화면이 이 setter들을 호출한다.
   function saveCode(c: string) { localStorage.setItem(LS_CODE, c); setCode(c); }
   function savePlayerId(id: string) { localStorage.setItem(LS_PID, id); setPlayerId(id); }
-  // Task 5~9에서 하위 화면에 props로 전달되면 실제로 쓰인다. 지금은 미사용 경고 방지용.
-  void saveCode;
+  // Task 6에서 학생 화면에 props/값으로 전달되면 실제로 쓰인다. 지금은 미사용 경고 방지용.
   void savePlayerId;
+  void playerId;
 
   if (!role) {
     return (
@@ -59,12 +60,23 @@ export default function App() {
         <strong>{role === "teacher" ? "교사" : "학생"} 모드</strong>
         <button className="btn" onClick={reset}>처음으로</button>
       </div>
-      <p>
-        role={role} code={code ?? "-"} playerId={playerId ?? "-"}{" "}
-        room={room ? "connected" : "waiting"}
-      </p>
-      {/* Task 5~9에서 여기에 실제 화면을 채운다.
-          saveCode / savePlayerId 를 하위 화면에 내려준다. */}
+
+      {role === "teacher" && !code && (
+        <CreateRoom onCreated={saveCode} />
+      )}
+      {role === "teacher" && code && room?.meta.status === "waiting" && (
+        <Lobby code={code} onStart={() => { /* status 구독으로 자동 전환 */ }} />
+      )}
+      {role === "teacher" && code && room?.meta.status === "playing" && (
+        <p>게임 진행 중… (Task 8에서 리더보드로 교체)</p>
+      )}
+      {role === "teacher" && code && room?.meta.status === "ended" && (
+        <p>게임 종료 (Task 9에서 시상대로 교체)</p>
+      )}
+
+      {role === "student" && (
+        <p>학생 화면 (Task 6~7에서 채움) code={code ?? "-"}</p>
+      )}
     </div>
   );
 }
