@@ -86,10 +86,10 @@ export default function App() {
       {role === "teacher" && !code && (
         <CreateRoom onCreated={saveCode} />
       )}
-      {code && room === undefined && (
+      {code && room === undefined && (role === "teacher" || !!playerId) && (
         <div className="card">연결 중…</div>
       )}
-      {code && room === null && (
+      {code && room === null && (role === "teacher" || !!playerId) && (
         <div className="card">
           <p>방을 찾을 수 없어요. 코드를 확인하세요.</p>
           <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={reset}>
