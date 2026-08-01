@@ -14,6 +14,9 @@ export default function JoinRoom({ onFound }: { onFound: (code: string, meta: Ro
       if (!meta) { setError("방을 찾을 수 없어요. 코드를 확인하세요."); return; }
       if (meta.status !== "waiting") { setError("이미 시작했거나 끝난 방이에요."); return; }
       onFound(code.trim(), meta);
+    } catch (err) {
+      console.error(err);
+      setError("방 정보를 확인하지 못했습니다. 다시 시도해 주세요.");
     } finally {
       setBusy(false);
     }
