@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRoom } from "./hooks/useRoom";
 import CreateRoom from "./teacher/CreateRoom";
 import Lobby from "./teacher/Lobby";
+import Leaderboard from "./teacher/Leaderboard";
 import JoinRoom from "./student/JoinRoom";
 import EnterName from "./student/EnterName";
 import StudentLobby from "./student/StudentLobby";
@@ -85,7 +86,12 @@ export default function App() {
         <Lobby code={code} onStart={() => { /* status 구독으로 자동 전환 */ }} />
       )}
       {role === "teacher" && code && room?.meta.status === "playing" && (
-        <p>게임 진행 중… (Task 8에서 리더보드로 교체)</p>
+        <Leaderboard
+          code={code}
+          players={room.players}
+          endsAt={room.meta.endsAt}
+          timeLimitSec={room.meta.timeLimitSec}
+        />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && (
         <p>게임 종료 (Task 9에서 시상대로 교체)</p>
