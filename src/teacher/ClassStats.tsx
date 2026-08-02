@@ -34,9 +34,15 @@ export default function ClassStats({ players, stage }: { players: Record<string,
       <h3>표현형 (목표 {t.phenoRatio})</h3>
       <Bar label="노랑" value={yellow} color="#fbbf24" />
       <Bar label="초록" value={green} color="#22c55e" />
-      <p>실측 노랑:초록 = <strong>{ratio} : 1</strong> (이론값 {t.phenoRatio})</p>
+      {green > 0 ? (
+        <p>실측 노랑:초록 = <strong>{ratio} : 1</strong> (이론값 {t.phenoRatio})</p>
+      ) : (
+        <p>실측: <strong>전부 노랑</strong> (초록 0개) — 이론값 {t.phenoRatio}</p>
+      )}
       <p style={{ opacity: .85 }}>
-        혼자서는 삐뚤빼뚤했지만 {total}개를 모으니 {t.phenoRatio}에 수렴 = 분리의 법칙!
+        {stage === "S2"
+          ? `${total}개를 모아도 전부 노랑! 초록(열성)이 숨었어요 = ${t.lawName}`
+          : `혼자서는 삐뚤빼뚤했지만 ${total}개를 모으니 ${t.phenoRatio}에 수렴 = ${t.lawName}`}
       </p>
 
       <button className="btn" onClick={() => setShowGeno((v) => !v)}>
