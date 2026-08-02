@@ -4,7 +4,7 @@ import {
   onDisconnect, increment,
 } from "firebase/database";
 import type { NameMode, RoomMeta, Player, Room } from "./types";
-import type { Genotype } from "./genetics";
+import type { Genotype, Stage } from "./genetics";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -57,7 +57,11 @@ function serverNow(): Promise<number> {
   });
 }
 
-export async function createRoom(nameMode: NameMode, timeLimitSec: number): Promise<string> {
+export async function createRoom(
+  nameMode: NameMode,
+  timeLimitSec: number,
+  stage: Stage,
+): Promise<string> {
   let code = newCode();
   let found = false;
   for (let i = 0; i < 10; i++) {
@@ -69,7 +73,7 @@ export async function createRoom(nameMode: NameMode, timeLimitSec: number): Prom
     throw new Error("사용 가능한 방 코드를 찾지 못했습니다. 다시 시도하세요.");
   }
   const meta: RoomMeta = {
-    status: "waiting", timeLimitSec, nameMode, startedAt: null, endsAt: null,
+    status: "waiting", timeLimitSec, nameMode, stage, startedAt: null, endsAt: null,
   };
   await set(ref(db, `rooms/${code}/meta`), meta);
   return code;
