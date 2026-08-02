@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { drawGenotype, phenotypeOf, payoutFor } from "../genetics";
-import type { Genotype, Phenotype } from "../genetics";
+import { drawGenotype, phenotypeOf, payoutFor, stageTargets } from "../genetics";
+import type { Genotype, Phenotype, Stage } from "../genetics";
 import { recordDraw } from "../firebase";
 import { useCountdown } from "../hooks/useCountdown";
 import BeanCard from "./BeanCard";
 import type { Player } from "../types";
 
 export default function GameLoop(
-  { code, playerId, endsAt, me }:
-  { code: string; playerId: string; endsAt: number | null; me: Player | undefined },
+  { code, playerId, endsAt, me, stage }:
+  { code: string; playerId: string; endsAt: number | null; me: Player | undefined; stage: Stage },
 ) {
   const remaining = useCountdown(endsAt);
-  const [genotype, setGenotype] = useState<Genotype>(() => drawGenotype());
+  const [genotype, setGenotype] = useState<Genotype>(() => drawGenotype(stage));
   const [revealed, setRevealed] = useState(false);
   const [gain, setGain] = useState<number | null>(null);
   const lockRef = useRef(false);
@@ -28,12 +28,12 @@ export default function GameLoop(
     lockRef.current = true;
     const actual = phenotypeOf(genotype);
     const correct = actual === choice;
-    const payout = correct ? payoutFor(choice) : 0;
+    const payout = correct ? payoutFor(choice, stage) : 0;
     setRevealed(true);
     setGain(payout);
     void recordDraw(code, playerId, genotype, correct, payout);
     timerRef.current = setTimeout(() => {
-      setGenotype(drawGenotype());
+      setGenotype(drawGenotype(stage));
       setRevealed(false);
       setGain(null);
       lockRef.current = false;
@@ -46,6 +46,7 @@ export default function GameLoop(
     <div className="card" style={{ textAlign: "center" }}>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <span>⏱ {remaining}s</span>
+        <strong>{stageTargets(stage).label}</strong>
         <span>내 점수: <strong>{me?.score ?? 0}</strong></span>
       </div>
       <BeanCard revealed={revealed} phenotype={revealed ? phenotypeOf(genotype) : null} />

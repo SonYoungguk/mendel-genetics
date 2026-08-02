@@ -35,6 +35,7 @@ export default function App() {
 
   const room = useRoom(code);
   const remaining = useCountdown(room?.meta.endsAt ?? null);
+  const stage = room?.meta.stage ?? "S1";
 
   function chooseRole(r: Role) {
     localStorage.setItem(LS_ROLE, r);
@@ -130,7 +131,7 @@ export default function App() {
         />
       )}
       {role === "student" && code && playerId && room?.meta.status === "waiting" && (
-        <StudentLobby name={room.players[playerId]?.name ?? ""} />
+        <StudentLobby name={room.players[playerId]?.name ?? ""} stage={stage} />
       )}
       {role === "student" && code && playerId && room?.meta.status === "playing" &&
         !(room.meta.endsAt !== null && remaining <= 0) && (
@@ -139,6 +140,7 @@ export default function App() {
           playerId={playerId}
           endsAt={room.meta.endsAt}
           me={room.players[playerId]}
+          stage={stage}
         />
       )}
       {role === "student" && code && playerId &&
