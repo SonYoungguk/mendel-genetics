@@ -116,7 +116,7 @@ export default function App() {
         />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && !showStats && (
-        <Podium players={room.players} onShowStats={() => setShowStats(true)} />
+        <Podium players={room.players} onShowStats={() => setShowStats(true)} stage={stage} />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && showStats && (
         <ClassStats players={room.players} stage={stage} />
