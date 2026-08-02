@@ -1032,7 +1032,7 @@ export default function BeanCard(
 - [ ] **Step 2: `src/student/GameLoop.tsx` 작성**
 
 ```tsx
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { drawGenotype, phenotypeOf, payoutFor } from "../genetics";
 import type { Genotype, Phenotype } from "../genetics";
 import { recordDraw } from "../firebase";
@@ -1068,8 +1068,6 @@ export default function GameLoop(
       lockRef.current = false;
     }, 700);
   }
-
-  useEffect(() => { /* endsAt 바뀌면 첫 콩 유지 */ }, [endsAt]);
 
   if (timeUp) return null; // 상위(App)가 status/시간에 따라 StageResult로 전환
 

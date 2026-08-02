@@ -1,0 +1,52 @@
+import { useState } from "react";
+import type { Player } from "../types";
+
+export default function ClassStats({ players }: { players: Record<string, Player> }) {
+  const [showGeno, setShowGeno] = useState(false);
+  const sum = Object.values(players).reduce(
+    (acc, p) => {
+      acc.YY += p.tally.YY; acc.Yy += p.tally.Yy; acc.yy += p.tally.yy;
+      return acc;
+    },
+    { YY: 0, Yy: 0, yy: 0 },
+  );
+  const yellow = sum.YY + sum.Yy;
+  const green = sum.yy;
+  const total = yellow + green;
+  const ratio = green ? (yellow / green).toFixed(1) : "-";
+  const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
+
+  const Bar = ({ label, value, color }: { label: string; value: number; color: string }) => (
+    <div className="row" style={{ marginBottom: 8 }}>
+      <span style={{ width: 60 }}>{label}</span>
+      <div className="bar" style={{ width: `${pct(value) * 3}px`, background: color, minWidth: 2 }} />
+      <span>{value} ({pct(value)}%)</span>
+    </div>
+  );
+
+  return (
+    <div className="card">
+      <h2>학급 통계</h2>
+      <p>학급 전체가 깐 콩: <strong>{total}</strong>개</p>
+      <h3>표현형 (목표 3:1)</h3>
+      <Bar label="노랑" value={yellow} color="#fbbf24" />
+      <Bar label="초록" value={green} color="#22c55e" />
+      <p>실측 노랑:초록 = <strong>{ratio} : 1</strong> (이론값 3 : 1)</p>
+      <p style={{ opacity: .85 }}>
+        혼자서는 삐뚤빼뚤했지만 {total}개를 모으니 3:1에 수렴 = 분리의 법칙!
+      </p>
+
+      <button className="btn" onClick={() => setShowGeno((v) => !v)}>
+        {showGeno ? "유전자형 접기" : "유전자형 펼치기 (YY:Yy:yy = 1:2:1)"}
+      </button>
+      {showGeno && (
+        <div style={{ marginTop: 12 }}>
+          <Bar label="YY" value={sum.YY} color="#f59e0b" />
+          <Bar label="Yy" value={sum.Yy} color="#fbbf24" />
+          <Bar label="yy" value={sum.yy} color="#22c55e" />
+          <p>이론값 YY:Yy:yy = 1:2:1</p>
+        </div>
+      )}
+    </div>
+  );
+}
