@@ -112,13 +112,14 @@ export default function App() {
           players={room.players}
           endsAt={room.meta.endsAt}
           timeLimitSec={room.meta.timeLimitSec}
+          stage={stage}
         />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && !showStats && (
         <Podium players={room.players} onShowStats={() => setShowStats(true)} />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && showStats && (
-        <ClassStats players={room.players} />
+        <ClassStats players={room.players} stage={stage} />
       )}
 
       {role === "student" && !code && (
@@ -146,7 +147,7 @@ export default function App() {
       {role === "student" && code && playerId &&
         (room?.meta.status === "ended" ||
          (room?.meta.status === "playing" && room.meta.endsAt !== null && remaining <= 0)) && (
-        <StageResult me={room.players[playerId]} />
+        <StageResult me={room.players[playerId]} stage={stage} />
       )}
     </div>
   );
