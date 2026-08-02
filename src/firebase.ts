@@ -28,10 +28,33 @@ function newCode(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
-async function serverNow(): Promise<number> {
-  const snap = await get(ref(db, ".info/serverTimeOffset"));
-  const offset = (snap.val() as number) || 0;
-  return Date.now() + offset;
+// `.info/serverTimeOffset`은 일회성 get()으로는 읽을 수 없고(런타임 "Invalid token in path"),
+// onValue로만 접근 가능하다. onValue 콜백이 동기적으로 즉시 실행될 수 있으므로
+// resolve를 먼저 호출하고 unsub은 마이크로태스크로 미뤄 안전하게 처리한다.
+// 어떤 이유로도 게임 시작이 멈추지 않도록, 오프셋 조회 실패/지연 시 로컬 시각으로 폴백한다.
+function serverNow(): Promise<number> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (offset: number) => {
+      if (settled) return;
+      settled = true;
+      resolve(Date.now() + offset);
+    };
+    const offsetRef = ref(db, ".info/serverTimeOffset");
+    const unsub = onValue(
+      offsetRef,
+      (snap) => {
+        finish((snap.val() as number) || 0);
+        queueMicrotask(() => unsub());
+      },
+      () => finish(0),
+    );
+    // 안전장치: 오프셋 조회가 지연돼도 1.5초 뒤 로컬 시각으로 진행.
+    setTimeout(() => {
+      finish(0);
+      try { unsub(); } catch { /* noop */ }
+    }, 1500);
+  });
 }
 
 export async function createRoom(nameMode: NameMode, timeLimitSec: number): Promise<string> {
