@@ -103,6 +103,7 @@ export default function App() {
           code={code}
           players={room.players}
           timeLimitSec={room.meta.timeLimitSec}
+          stage={stage}
           onStart={() => { /* status 구독으로 자동 전환 */ }}
         />
       )}
