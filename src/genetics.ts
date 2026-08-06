@@ -28,6 +28,18 @@ export function phenotypeOf(g: Genotype): Phenotype {
   return g === "yy" ? "green" : "yellow";
 }
 
+/**
+ * 힌트: 콩이 실제로 가진 두 대립유전자 중 하나를 균등 확률로 공개한다.
+ * YY → 항상 "Y", yy → 항상 "y", Yy → "Y"/"y" 각 50%.
+ * 그 콩 자신에게서 뽑으므로 실제 표현형과 모순되는 힌트가 나올 수 없다.
+ * 콩 생성 분포는 건드리지 않으므로 학급 통계 수렴에도 영향이 없다.
+ */
+export function revealAllele(genotype: Genotype): Allele {
+  if (genotype === "YY") return "Y";
+  if (genotype === "yy") return "y";
+  return Math.random() < 0.5 ? "Y" : "y";
+}
+
 /** stage별 노랑(우성) 표현형 확률. 잡종 1대(F₁)는 항상 노랑 → 1. */
 function yellowProb(stage: Stage): number {
   return stage === "S2" ? 1 : 3 / 4;

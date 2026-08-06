@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { drawGenotype, phenotypeOf, payoutFor, stageTargets } from "./genetics";
+import { drawGenotype, phenotypeOf, payoutFor, revealAllele, stageTargets } from "./genetics";
 import type { Genotype } from "./genetics";
 
 describe("phenotypeOf", () => {
@@ -80,6 +80,44 @@ describe("drawGenotype S1 캐노니컬라이즈 (결정적)", () => {
         .mockReturnValueOnce(second);
       expect(drawGenotype("S1")).toBe(expected);
       vi.restoreAllMocks();
+    }
+  });
+});
+
+describe("revealAllele (힌트)", () => {
+  it("YY는 항상 Y, yy는 항상 y", () => {
+    for (let i = 0; i < 1000; i++) {
+      expect(revealAllele("YY")).toBe("Y");
+      expect(revealAllele("yy")).toBe("y");
+    }
+  });
+
+  it("Yy는 Y:y가 50:50에 수렴한다 (10만 회)", () => {
+    const N = 100_000;
+    let yCount = 0;
+    for (let i = 0; i < N; i++) {
+      if (revealAllele("Yy") === "Y") yCount++;
+    }
+    expect(yCount / N).toBeGreaterThan(0.49);
+    expect(yCount / N).toBeLessThan(0.51);
+  });
+
+  it("Yy 경계: Math.random이 0.49면 Y, 0.5면 y", () => {
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.49);
+    expect(revealAllele("Yy")).toBe("Y");
+    vi.restoreAllMocks();
+
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.5);
+    expect(revealAllele("Yy")).toBe("y");
+    vi.restoreAllMocks();
+  });
+
+  it("힌트가 Y이면 실제 표현형은 반드시 노랑이다 (거짓 힌트 없음)", () => {
+    for (let i = 0; i < 10_000; i++) {
+      const g = drawGenotype("S1");
+      if (revealAllele(g) === "Y") {
+        expect(phenotypeOf(g)).toBe("yellow");
+      }
     }
   });
 });
