@@ -120,4 +120,11 @@ describe("revealAllele (힌트)", () => {
       }
     }
   });
+
+  it("힌트는 항상 그 콩이 실제로 가진 대립유전자다", () => {
+    for (let i = 0; i < 10_000; i++) {
+      const g = drawGenotype("S1");
+      expect(g.includes(revealAllele(g))).toBe(true);
+    }
+  });
 });

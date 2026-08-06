@@ -15,6 +15,7 @@ const GUIDE_LINES: Record<Stage, string[]> = {
     "🔍 y가 보여도 Y가 반드시 함께 있어요 → 노랑!",
     "초록 유전자를 가졌는데 초록이 안 나온다 = 우열의 원리",
     "💯 노랑 맞히면 100점",
+    "초록은 나올 수 없어요 → 0점",
   ],
 };
 
@@ -25,7 +26,7 @@ export default function GameGuide({ stage }: { stage: Stage }) {
       borderRadius: 12, padding: 16, marginTop: 12, textAlign: "left",
     }}>
       <h3 style={{ margin: "0 0 8px" }}>게임 방법</h3>
-      {GUIDE_LINES[stage].map((line) => (
+      {(GUIDE_LINES[stage] ?? GUIDE_LINES.S1).map((line) => (
         <p key={line} style={{ margin: "6px 0", lineHeight: 1.6 }}>{line}</p>
       ))}
     </div>

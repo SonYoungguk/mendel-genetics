@@ -21,7 +21,7 @@ export default function StageResult({ me, stage }: { me: Player | undefined; sta
       <p>나는 노랑 <strong>{yellow}</strong> : 초록 <strong>{green}</strong></p>
       <div className="row"><div className="bar" style={{ width: `${yPct * 2}px`, background: "#fbbf24" }} /> <span>{yPct}%</span></div>
       <div className="row"><div className="bar" style={{ width: `${gPct * 2}px`, background: "#22c55e" }} /> <span>{gPct}%</span></div>
-      <p style={{ opacity: .8 }}>{RESULT_NOTES[stage]}</p>
+      <p style={{ opacity: .8 }}>{RESULT_NOTES[stage] ?? RESULT_NOTES.S1}</p>
     </div>
   );
 }

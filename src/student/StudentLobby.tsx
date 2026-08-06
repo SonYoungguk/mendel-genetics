@@ -12,7 +12,7 @@ export default function StudentLobby({ name, stage }: { name: string; stage: Sta
       <h2>대기실</h2>
       <p><strong>{name}</strong> 님, 준비 완료!</p>
       <div style={{ background: "#0f172a", borderRadius: 12, padding: 16, marginTop: 12 }}>
-        <p style={{ margin: 0, lineHeight: 1.7 }}>{EXPLANATIONS[stage]}</p>
+        <p style={{ margin: 0, lineHeight: 1.7 }}>{EXPLANATIONS[stage] ?? EXPLANATIONS.S1}</p>
       </div>
       <GameGuide stage={stage} />
       <p style={{ marginTop: 12 }}>교사가 게임을 시작할 때까지 기다리세요…</p>

@@ -36,11 +36,11 @@ export default function Lobby(
     <div className="card">
       <p>방 코드</p>
       <div className="big-code">{code}</div>
+      <GameGuide stage={stage} />
       <p style={{ marginTop: 16 }}>접속 인원: <strong>{list.length}</strong>명</p>
       <ul>
         {list.map(([id, p]) => <li key={id}>{p.name}</li>)}
       </ul>
-      <GameGuide stage={stage} />
       {error && <p style={{ color: "#f87171" }}>{error}</p>}
       <button className="btn btn-primary" style={{ marginTop: 12 }}
         disabled={busy || list.length === 0} onClick={begin}>
