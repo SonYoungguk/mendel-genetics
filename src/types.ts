@@ -1,3 +1,5 @@
+import type { Stage } from "./genetics";
+
 export type RoomStatus = "waiting" | "playing" | "ended";
 export type NameMode = "number" | "nickname";
 
@@ -5,6 +7,7 @@ export interface RoomMeta {
   status: RoomStatus;
   timeLimitSec: number;
   nameMode: NameMode;
+  stage?: Stage; // 없으면 2대(S1)로 처리 (하위호환)
   startedAt: number | null;
   endsAt: number | null;
 }

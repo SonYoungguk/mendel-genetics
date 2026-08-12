@@ -35,6 +35,7 @@ export default function App() {
 
   const room = useRoom(code);
   const remaining = useCountdown(room?.meta.endsAt ?? null);
+  const stage = room?.meta.stage ?? "S1";
 
   function chooseRole(r: Role) {
     localStorage.setItem(LS_ROLE, r);
@@ -102,6 +103,7 @@ export default function App() {
           code={code}
           players={room.players}
           timeLimitSec={room.meta.timeLimitSec}
+          stage={stage}
           onStart={() => { /* status 구독으로 자동 전환 */ }}
         />
       )}
@@ -111,13 +113,14 @@ export default function App() {
           players={room.players}
           endsAt={room.meta.endsAt}
           timeLimitSec={room.meta.timeLimitSec}
+          stage={stage}
         />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && !showStats && (
-        <Podium players={room.players} onShowStats={() => setShowStats(true)} />
+        <Podium players={room.players} onShowStats={() => setShowStats(true)} stage={stage} />
       )}
       {role === "teacher" && code && room?.meta.status === "ended" && showStats && (
-        <ClassStats players={room.players} />
+        <ClassStats players={room.players} stage={stage} />
       )}
 
       {role === "student" && !code && (
@@ -130,7 +133,7 @@ export default function App() {
         />
       )}
       {role === "student" && code && playerId && room?.meta.status === "waiting" && (
-        <StudentLobby name={room.players[playerId]?.name ?? ""} />
+        <StudentLobby name={room.players[playerId]?.name ?? ""} stage={stage} />
       )}
       {role === "student" && code && playerId && room?.meta.status === "playing" &&
         !(room.meta.endsAt !== null && remaining <= 0) && (
@@ -139,12 +142,13 @@ export default function App() {
           playerId={playerId}
           endsAt={room.meta.endsAt}
           me={room.players[playerId]}
+          stage={stage}
         />
       )}
       {role === "student" && code && playerId &&
         (room?.meta.status === "ended" ||
          (room?.meta.status === "playing" && room.meta.endsAt !== null && remaining <= 0)) && (
-        <StageResult me={room.players[playerId]} />
+        <StageResult me={room.players[playerId]} stage={stage} />
       )}
     </div>
   );

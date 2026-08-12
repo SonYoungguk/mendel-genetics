@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { useCountdown } from "../hooks/useCountdown";
 import { endGame } from "../firebase";
+import { stageTargets } from "../genetics";
+import type { Stage } from "../genetics";
 import TimerBar from "./TimerBar";
 import type { Player } from "../types";
 
 export default function Leaderboard(
-  { code, players, endsAt, timeLimitSec }:
-  { code: string; players: Record<string, Player>; endsAt: number | null; timeLimitSec: number },
+  { code, players, endsAt, timeLimitSec, stage }:
+  { code: string; players: Record<string, Player>; endsAt: number | null; timeLimitSec: number; stage: Stage },
 ) {
   const remaining = useCountdown(endsAt);
 
@@ -23,6 +25,7 @@ export default function Leaderboard(
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <strong>방 {code}</strong>
+        <span>{stageTargets(stage).label}</span>
         <span>{ranked.length}명</span>
       </div>
       <TimerBar remaining={remaining} total={timeLimitSec} />

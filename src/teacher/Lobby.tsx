@@ -1,10 +1,18 @@
 import { useState } from "react";
 import { startGame } from "../firebase";
+import type { Stage } from "../genetics";
+import GameGuide from "../shared/GameGuide";
 import type { Player } from "../types";
 
 export default function Lobby(
-  { code, players, timeLimitSec, onStart }:
-  { code: string; players: Record<string, Player>; timeLimitSec: number; onStart: () => void },
+  { code, players, timeLimitSec, stage, onStart }:
+  {
+    code: string;
+    players: Record<string, Player>;
+    timeLimitSec: number;
+    stage: Stage;
+    onStart: () => void;
+  },
 ) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,12 +36,14 @@ export default function Lobby(
     <div className="card">
       <p>방 코드</p>
       <div className="big-code">{code}</div>
+      <GameGuide stage={stage} />
       <p style={{ marginTop: 16 }}>접속 인원: <strong>{list.length}</strong>명</p>
       <ul>
         {list.map(([id, p]) => <li key={id}>{p.name}</li>)}
       </ul>
       {error && <p style={{ color: "#f87171" }}>{error}</p>}
-      <button className="btn btn-primary" disabled={busy || list.length === 0} onClick={begin}>
+      <button className="btn btn-primary" style={{ marginTop: 12 }}
+        disabled={busy || list.length === 0} onClick={begin}>
         게임 시작
       </button>
     </div>

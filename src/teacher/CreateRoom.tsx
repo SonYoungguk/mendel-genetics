@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { createRoom } from "../firebase";
 import type { NameMode } from "../types";
+import type { Stage } from "../genetics";
 
 export default function CreateRoom({ onCreated }: { onCreated: (code: string) => void }) {
+  const [stage, setStage] = useState<Stage>("S2"); // 기본: 잡종 1대(F₁)
   const [nameMode, setNameMode] = useState<NameMode>("number");
   const [timeLimitSec, setTimeLimitSec] = useState(90);
   const [busy, setBusy] = useState(false);
@@ -12,7 +14,7 @@ export default function CreateRoom({ onCreated }: { onCreated: (code: string) =>
     setBusy(true);
     setError("");
     try {
-      const code = await createRoom(nameMode, timeLimitSec);
+      const code = await createRoom(nameMode, timeLimitSec, stage);
       onCreated(code);
     } catch (err) {
       console.error(err);
@@ -25,6 +27,13 @@ export default function CreateRoom({ onCreated }: { onCreated: (code: string) =>
   return (
     <div className="card">
       <h2>방 만들기</h2>
+      <p>세대</p>
+      <div className="row">
+        <button className={`btn ${stage === "S2" ? "btn-primary" : ""}`}
+          onClick={() => setStage("S2")}>잡종 1대 (F₁)</button>
+        <button className={`btn ${stage === "S1" ? "btn-primary" : ""}`}
+          onClick={() => setStage("S1")}>잡종 2대 (F₂)</button>
+      </div>
       <p>학생 식별</p>
       <div className="row">
         <button className={`btn ${nameMode === "number" ? "btn-primary" : ""}`}
